@@ -1,4 +1,5 @@
 package br.edu.ifsc.fln.financas.controller;
+import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Categoria;
@@ -23,13 +24,18 @@ public class DespesaController {
     @FXML private ComboBox<Categoria> cbCategoria;
     @FXML private ComboBox<StatusDespesa> cbStatus;
     @FXML private Button btSalvarDespesa;
-    @FXML private ListView<String> lvDespesas;
+    @FXML private ListView<Despesa> lvDespesas;
     @FXML private Label lblTotalDespesas;
 
     @FXML
     public void initialize() {
         // enche o combobox com as categorias do sistema (as fixas + criadas)
-        cbCategoria.getItems().addAll(HelloApplication.categoriaDAO.listar());
+        try {
+            cbCategoria.getItems().addAll(new CategoriaDAO().listar());
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro",
+                    "Não foi possível carregar as categorias: " + e.getMessage());
+        }
         // enche o combobox com os status
         cbStatus.getItems().addAll(StatusDespesa.values());
         atualizarLista();
@@ -114,7 +120,7 @@ public class DespesaController {
     private void atualizarLista() {
         lvDespesas.getItems().clear();
         for (Despesa despesa : HelloApplication.usuarioAtual.getDespesas()) {
-            lvDespesas.getItems().add(despesa.getDescricao() + " - R$ " + despesa.getValor());
+            lvDespesas.getItems().add(despesa);
         }
         lblTotalDespesas.setText("Total das despesas: R$ " + HelloApplication.usuarioAtual.calcularTotalDespesas());
     }

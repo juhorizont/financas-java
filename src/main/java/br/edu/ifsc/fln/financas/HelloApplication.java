@@ -15,7 +15,8 @@ public class HelloApplication extends Application {
 
     // usuario cadastrado, compartilhado entre as telas
     public static Usuario usuarioAtual;
-    public static CategoriaDAO categoriaDAO = new CategoriaDAO();
+
+    //apaguei public static categoriaDAO porque vamos pedir que ele salve no MYSQL agora
 
     @Override
     public void start(Stage stage) throws IOException {

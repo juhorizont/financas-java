@@ -9,13 +9,16 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-
+import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
+import br.edu.ifsc.fln.financas.dao.DAOException;
 public class CategoriaController {
 
     @FXML private TextField tfNomeCategoria;
     @FXML private ComboBox<Grupo> cbSelecionarGrupo;
     @FXML private Button btSalvar;
-    @FXML private ListView<String> lvListaCategoria;
+    @FXML private ListView<Categoria> lvListaCategoria;
+
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
     // roda quando a tela abre
     @FXML
@@ -40,9 +43,13 @@ public class CategoriaController {
             return;
         }
 
-        // cria e guarda a categoria (o id vem do DAO)
-        Categoria categoria = new Categoria(0, nome, grupo);
-        HelloApplication.categoriaDAO.inserir(categoria);
+        Categoria categoria = new Categoria(0, nome.trim(), grupo);
+        try {
+            categoriaDAO.inserir(categoria);
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            return;
+        }
 
         mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Categoria cadastrada!");
 
@@ -60,11 +67,14 @@ public class CategoriaController {
         }
     }
 
-    // recarrega a lista a partir do DAO
     private void atualizarLista() {
-        lvListaCategoria.getItems().clear();
-        for (Categoria categoria : HelloApplication.categoriaDAO.listar()) {
-            lvListaCategoria.getItems().add(categoria.getNome() + " (" + categoria.getGrupo() + ")");
+        lvListaCategoria.getItems().clear(); //limpa a lista pra nao repetir as categorias quando carrega
+        try {
+            for (Categoria categoria : categoriaDAO.listar()) { // pega as categorias do banco
+                lvListaCategoria.getItems().add(categoria); //a tela mostra "Nome (GRUPO)" pelo toString dela
+            }
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
         }
     }
 
