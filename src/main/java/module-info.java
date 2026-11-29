@@ -1,6 +1,7 @@
 module br.edu.ifsc.fln.financas {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql;
 
 
     opens br.edu.ifsc.fln.financas to javafx.fxml;
