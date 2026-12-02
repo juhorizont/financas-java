@@ -31,16 +31,13 @@ public class DespesaController {
     @FXML
     public void initialize() {
         // enche o combobox com as categorias do sistema (as fixas + criadas)
-        try {
+            // enche o combobox com as categorias do sistema (as fixas + criadas)
             cbCategoria.getItems().addAll(new CategoriaDAO().listar());
-        } catch (DAOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro",
-                    "Não foi possível carregar as categorias: " + e.getMessage());
+
+            // enche o combobox com os status
+            cbStatus.getItems().addAll(StatusDespesa.values());
+            atualizarLista();
         }
-        // enche o combobox com os status
-        cbStatus.getItems().addAll(StatusDespesa.values());
-        atualizarLista();
-    }
 
     @FXML
     public void onSalvarDespesa() {

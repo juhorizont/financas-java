@@ -51,7 +51,7 @@ public class CategoriaDAO {
 
     }
 
-    public List<Categoria> listar() {
+    public List<Categoria> listar() throws br.edu.ifsc.fln.financas.dao.DAOException {
         return categorias;
     }
 }
