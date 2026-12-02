@@ -1,4 +1,5 @@
 package br.edu.ifsc.fln.financas.controller;
+import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Categoria;
@@ -29,7 +30,12 @@ public class DespesaController {
     @FXML
     public void initialize() {
         // enche o combobox com as categorias do sistema (as fixas + criadas)
-        cbCategoria.getItems().addAll(HelloApplication.categoriaDAO.listar());
+        try {
+            cbCategoria.getItems().addAll(new CategoriaDAO().listar());
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro",
+                    "Não foi possível carregar as categorias: " + e.getMessage());
+        }
         // enche o combobox com os status
         cbStatus.getItems().addAll(StatusDespesa.values());
         atualizarLista();
