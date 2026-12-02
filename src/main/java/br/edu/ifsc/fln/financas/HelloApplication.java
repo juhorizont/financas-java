@@ -16,6 +16,7 @@ public class HelloApplication extends Application {
     // usuario cadastrado, compartilhado entre as telas
     public static Usuario usuarioAtual;
 
+
     //apaguei public static categoriaDAO porque vamos pedir que ele salve no MYSQL agora
 
     @Override
