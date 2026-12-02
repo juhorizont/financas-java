@@ -13,7 +13,7 @@ public class HomeController {
     @FXML
     public void initialize() {
         if (HelloApplication.usuarioAtual != null) {
-            lblBemVindo.setText("Bem-vinda, " + HelloApplication.usuarioAtual.getNome() + "!");
+            lblBemVindo.setText("Bem-vinda(o), " + HelloApplication.usuarioAtual.getNome() + "!");
         }
     }
 

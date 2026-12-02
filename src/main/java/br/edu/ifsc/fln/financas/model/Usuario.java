@@ -16,13 +16,14 @@ public class Usuario {
     private List<Meta> metas;
     private List<Caixinha> caixinhas;
 
+// construtor p criar e preencher depois com os setters.
     public Usuario() {
-        this.receitas = new ArrayList<>();
+        this.receitas = new ArrayList<>(); // cria a lista de receitas vazia (pra nao ficar null)
         this.despesas = new ArrayList<>();
         this.metas = new ArrayList<>();
         this.caixinhas = new ArrayList<>();
     }
-
+//cria o usuario ja com id, nome e CPF preenchidos
     public Usuario(int id, String nome, String CPF) {
         this.id = id;          //o this serve para diferenciar o atributo da classe
         this.nome = nome;
@@ -39,7 +40,7 @@ public class Usuario {
     // Soma o valor de todas as receitas do tipo FIXA (o salario).
     public double calcularRendaFixa() {
         double total = 0;
-        for (Receita receita : receitas) {
+        for (Receita receita : receitas) {   //percorre a lista receitas item por item. para cada receita dentro de receitas
             if (receita.getTipo() == ReceitaTipo.FIXA) {
                 total = total + receita.getValor();
             }
@@ -49,10 +50,11 @@ public class Usuario {
 
     // Soma o valor dos ganhos EXTRAS destinados a um grupo (ex: so economia).
     // pergunta que responde: “quanto de extra entrou pra este grupo específico?”
+
     public double calcularExtraDoGrupo(Grupo grupo) {
         double total = 0;
         for (Receita receita : receitas) {
-            if (receita.getTipo() == ReceitaTipo.EXTRA && receita.getGrupo() == grupo) {
+            if (receita.getTipo() == ReceitaTipo.EXTRA && receita.getGrupo() == grupo) {  // seesta receita for extra E for do grupo que eu quero.
                 total = total + receita.getValor();
             }
         }

@@ -5,6 +5,7 @@ public class Caixinha {
     private String nome;
     private double saldo;
     private Meta meta;
+    //  private Meta meta;
 
     public Caixinha() {
     }
@@ -13,7 +14,7 @@ public class Caixinha {
         this.id = id;
         this.nome = nome;
         this.saldo = saldo;
-        this.meta = meta;
+//this.meta = meta;
     }
 
     public void depositar(double valor) {
@@ -53,6 +54,7 @@ public class Caixinha {
     }
 
     public Meta getMeta() {
+        Meta meta = null;
         return meta;
     }
 

@@ -48,6 +48,7 @@ public class CategoriaDAO {
         categoria.setId(proximoId);
         proximoId = proximoId + 1;
         categorias.add(categoria);
+
     }
 
     public List<Categoria> listar() {

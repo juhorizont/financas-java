@@ -11,6 +11,8 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 
+//mostra os resultados: ele chama os métodos de cálculo do Usuario
+
 public class DashboardController {
 
     @FXML

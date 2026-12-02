@@ -70,6 +70,7 @@ public class ReceitaController {
             mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Para renda extra, selecione o grupo.");
             return;
         }
+        // se é FIXA -> apaga qualquer grupo (fixa NAO usa grupo).
         if (tipo == ReceitaTipo.FIXA) {
             grupo = null;
         }

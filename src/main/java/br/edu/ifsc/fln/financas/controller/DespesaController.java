@@ -76,8 +76,12 @@ public class DespesaController {
         }
 
         int proximoId = HelloApplication.usuarioAtual.getDespesas().size() + 1;
+
         Despesa despesa = new Despesa(proximoId, descricao, valor, data, categoria, status);
         HelloApplication.usuarioAtual.adicionarDespesa(despesa);
+
+        // qual grupo é essa despesa, perguntando pra categoria dela
+        // (A despesa não tem grupo direto; ela pega o grupo da categoria)
 
         Grupo grupo = categoria.getGrupo();
         double gastoGrupo = HelloApplication.usuarioAtual.calcularGastoDoGrupo(grupo);

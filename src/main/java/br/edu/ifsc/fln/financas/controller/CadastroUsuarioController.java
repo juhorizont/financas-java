@@ -11,6 +11,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
+
+//C controller instancia um Usuario (construtor vazio), e
+// a cada renda cria uma Receita (construtor parametrizado) e guarda com adicionarReceita
+
 import java.time.LocalDate;
 
 public class CadastroUsuarioController {
@@ -50,7 +54,10 @@ public class CadastroUsuarioController {
             return;
         }
 
-        // cria a renda fixa e guarda no usuario
+        // cria a renda fixa e guarda no usuario  |
+        // FIXA → grupo null (é dividida nos três).
+        //EXTRA → grupo escolhido (vai inteira pra um)
+
         Receita renda = new Receita(proximoIdRenda, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null);
         usuario.adicionarReceita(renda);
         proximoIdRenda = proximoIdRenda + 1;
