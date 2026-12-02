@@ -65,6 +65,7 @@ public class ReceitaController {
             return;
         }
 
+
         // regra: extra precisa de grupo; fixa nao usa grupo
         if (tipo == ReceitaTipo.EXTRA && grupo == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Para renda extra, selecione o grupo.");

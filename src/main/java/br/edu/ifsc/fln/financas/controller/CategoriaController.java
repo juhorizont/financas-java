@@ -21,6 +21,7 @@ public class CategoriaController {
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
     // roda quando a tela abre
+
     @FXML
     public void initialize() {
         // preenche o combo com os tres grupos

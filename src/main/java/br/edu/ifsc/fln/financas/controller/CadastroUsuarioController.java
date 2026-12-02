@@ -58,6 +58,7 @@ public class CadastroUsuarioController {
         // FIXA → grupo null (é dividida nos três).
         //EXTRA → grupo escolhido (vai inteira pra um)
 
+
         Receita renda = new Receita(proximoIdRenda, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null);
         usuario.adicionarReceita(renda);
         proximoIdRenda = proximoIdRenda + 1;
