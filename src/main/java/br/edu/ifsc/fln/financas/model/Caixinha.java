@@ -4,29 +4,35 @@ public class Caixinha {
     private int id;
     private String nome;
     private double saldo;
-    private Meta meta;
-    //  private Meta meta;
 
     public Caixinha() {
     }
 
-    public Caixinha(int id, String nome, double saldo, Meta meta) {
+    public Caixinha(int id, String nome) {
+        this(id, nome, 0);
+    }
+
+    public Caixinha(int id, String nome, double saldo) {
         this.id = id;
         this.nome = nome;
         this.saldo = saldo;
-//this.meta = meta;
     }
 
     public void depositar(double valor) {
-        if (valor > 0) {
-            saldo = saldo + valor;
+        if (valor <= 0) {
+            throw new IllegalArgumentException("O valor do depósito deve ser maior que zero.");
         }
+        saldo = saldo + valor;
     }
 
     public void sacar(double valor) {
-        if (valor > 0 && valor <= saldo) {
-            saldo = saldo - valor;
+        if (valor <= 0) {
+            throw new IllegalArgumentException("O valor do saque deve ser maior que zero.");
         }
+        if (valor > saldo) {
+            throw new IllegalArgumentException("Saldo insuficiente na caixinha.");
+        }
+        saldo = saldo - valor;
     }
 
     public int getId() {
@@ -49,16 +55,8 @@ public class Caixinha {
         return saldo;
     }
 
-    public void setSaldo(double saldo) {
-        this.saldo = saldo;
-    }
-
-    public Meta getMeta() {
-        Meta meta = null;
-        return meta;
-    }
-
-    public void setMeta(Meta meta) {
-        this.meta = meta;
+    @Override
+    public String toString() {
+        return nome + " (R$ " + String.format("%.2f", saldo) + ")";
     }
 }

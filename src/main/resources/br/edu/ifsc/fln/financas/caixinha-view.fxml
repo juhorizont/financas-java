@@ -6,8 +6,8 @@
 <AnchorPane prefHeight="516.0" prefWidth="605.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
    <children>
       <Label layoutX="265.0" layoutY="37.0" text="Criar caixinhas" />
-      <TextField fx:id="tfNomeCaixinha" layoutX="228.0" layoutY="68.0" promptText="Nome da Caixinha" />
-      <TextField fx:id="tfSaldoInicial" layoutX="228.0" layoutY="114.0" promptText="Saldo inicial" />
+      <TextField fx:id="tfNomeCaixinha" layoutX="228.0" layoutY="68.0" promptText="Nome da Caixinha" text="Reserva de emergência" />
+      <TextField fx:id="tfSaldoInicial" layoutX="228.0" layoutY="114.0" promptText="Saldo inicial" text="0" />
       <ComboBox fx:id="cbMetas" layoutX="228.0" layoutY="153.0" prefWidth="150.0" promptText="Metas" />
       <Button fx:id="btCriar" layoutX="283.0" layoutY="451.0" mnemonicParsing="false" onAction="#onCriar" text="Criar" />
       <ListView fx:id="lvCaixinhas" layoutX="203.0" layoutY="227.0" prefHeight="200.0" prefWidth="200.0" />

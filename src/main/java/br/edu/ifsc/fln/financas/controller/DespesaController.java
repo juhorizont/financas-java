@@ -16,7 +16,7 @@ import javafx.scene.control.Label;
 
 
 import java.time.LocalDate;
-
+import br.edu.ifsc.fln.financas.dao.DAOException;
 public class DespesaController {
 
     @FXML private TextField tfDescricao;
@@ -30,14 +30,16 @@ public class DespesaController {
 
     @FXML
     public void initialize() {
-        // enche o combobox com as categorias do sistema (as fixas + criadas)
-            // enche o combobox com as categorias do sistema (as fixas + criadas)
-            cbCategoria.getItems().addAll(new CategoriaDAO().listar());
+        try {
 
-            // enche o combobox com os status
-            cbStatus.getItems().addAll(StatusDespesa.values());
-            atualizarLista();
+            cbCategoria.getItems().addAll(new CategoriaDAO().listar());
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro", "Nao foi possível carregar as categorias: " + e.getMessage());
         }
+
+        cbStatus.getItems().addAll(StatusDespesa.values());
+        atualizarLista();
+    }
 
     @FXML
     public void onSalvarDespesa() {
