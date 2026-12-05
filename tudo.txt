@@ -13,6 +13,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
+
+//C controller instancia um Usuario (construtor vazio), e
+// a cada renda cria uma Receita (construtor parametrizado) e guarda com adicionarReceita
+
 import java.time.LocalDate;
 
 public class CadastroUsuarioController {
@@ -35,7 +39,7 @@ public class CadastroUsuarioController {
         String textoRenda = tfRenda.getText();
 
         if (textoRenda.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Informe o valor da renda.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Informe o valor da renda.");
             return;
         }
 
@@ -48,11 +52,15 @@ public class CadastroUsuarioController {
         }
 
         if (valor <= 0) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "O valor deve ser maior que zero.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "O valor deve ser maior que zero.");
             return;
         }
 
-        // cria a renda fixa e guarda no usuario
+        // cria a renda fixa e guarda no usuario  |
+        // FIXA → grupo null (é dividida nos três).
+        //EXTRA → grupo escolhido (vai inteira pra um)
+
+
         Receita renda = new Receita(proximoIdRenda, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null);
         usuario.adicionarReceita(renda);
         proximoIdRenda = proximoIdRenda + 1;
@@ -71,12 +79,12 @@ public class CadastroUsuarioController {
         String cpf = tfCpf.getText();
 
         if (nome.isBlank() || cpf.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Preencha nome e CPF.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Preencha nome e CPF.");
             return;
         }
 
         if (usuario.getReceitas().isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Adicione pelo menos uma renda fixa.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Adicione pelo menos uma renda fixa.");
             return;
         }
 
@@ -116,15 +124,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-
+import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
+import br.edu.ifsc.fln.financas.dao.DAOException;
 public class CategoriaController {
 
     @FXML private TextField tfNomeCategoria;
     @FXML private ComboBox<Grupo> cbSelecionarGrupo;
     @FXML private Button btSalvar;
-    @FXML private ListView<String> lvListaCategoria;
+    @FXML private ListView<Categoria> lvListaCategoria;
+
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
     // roda quando a tela abre
+
     @FXML
     public void initialize() {
         // preenche o combo com os tres grupos
@@ -139,17 +151,21 @@ public class CategoriaController {
         Grupo grupo = cbSelecionarGrupo.getValue();
 
         if (nome.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Informe o nome da categoria.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Informe o nome da categoria.");
             return;
         }
         if (grupo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Selecione um grupo.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione um grupo.");
             return;
         }
 
-        // cria e guarda a categoria (o id vem do DAO)
-        Categoria categoria = new Categoria(0, nome, grupo);
-        HelloApplication.categoriaDAO.inserir(categoria);
+        Categoria categoria = new Categoria(0, nome.trim(), grupo);
+        try {
+            categoriaDAO.inserir(categoria);
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            return;
+        }
 
         mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Categoria cadastrada!");
 
@@ -167,11 +183,14 @@ public class CategoriaController {
         }
     }
 
-    // recarrega a lista a partir do DAO
     private void atualizarLista() {
-        lvListaCategoria.getItems().clear();
-        for (Categoria categoria : HelloApplication.categoriaDAO.listar()) {
-            lvListaCategoria.getItems().add(categoria.getNome() + " (" + categoria.getGrupo() + ")");
+        lvListaCategoria.getItems().clear(); //limpa a lista pra nao repetir as categorias quando carrega
+        try {
+            for (Categoria categoria : categoriaDAO.listar()) { // pega as categorias do banco
+                lvListaCategoria.getItems().add(categoria); //a tela mostra "Nome (GRUPO)" pelo toString dela
+            }
+        } catch (DAOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
         }
     }
 
@@ -197,6 +216,8 @@ import javafx.scene.control.Label;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+
+//mostra os resultados: ele chama os métodos de cálculo do Usuario
 
 public class DashboardController {
 
@@ -289,6 +310,7 @@ public class DashboardController {
 
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\controller\DespesaController.java =====
 package br.edu.ifsc.fln.financas.controller;
+import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Categoria;
@@ -303,6 +325,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
 
+
 import java.time.LocalDate;
 
 public class DespesaController {
@@ -313,17 +336,19 @@ public class DespesaController {
     @FXML private ComboBox<Categoria> cbCategoria;
     @FXML private ComboBox<StatusDespesa> cbStatus;
     @FXML private Button btSalvarDespesa;
-    @FXML private ListView<String> lvDespesas;
+    @FXML private ListView<Despesa> lvDespesas;
     @FXML private Label lblTotalDespesas;
 
     @FXML
     public void initialize() {
         // enche o combobox com as categorias do sistema (as fixas + criadas)
-        cbCategoria.getItems().addAll(HelloApplication.categoriaDAO.listar());
-        // enche o combobox com os status
-        cbStatus.getItems().addAll(StatusDespesa.values());
-        atualizarLista();
-    }
+            // enche o combobox com as categorias do sistema (as fixas + criadas)
+            cbCategoria.getItems().addAll(new CategoriaDAO().listar());
+
+            // enche o combobox com os status
+            cbStatus.getItems().addAll(StatusDespesa.values());
+            atualizarLista();
+        }
 
     @FXML
     public void onSalvarDespesa() {
@@ -366,8 +391,12 @@ public class DespesaController {
         }
 
         int proximoId = HelloApplication.usuarioAtual.getDespesas().size() + 1;
+
         Despesa despesa = new Despesa(proximoId, descricao, valor, data, categoria, status);
         HelloApplication.usuarioAtual.adicionarDespesa(despesa);
+
+        // qual grupo é essa despesa, perguntando pra categoria dela
+        // (A despesa não tem grupo direto; ela pega o grupo da categoria)
 
         Grupo grupo = categoria.getGrupo();
         double gastoGrupo = HelloApplication.usuarioAtual.calcularGastoDoGrupo(grupo);
@@ -404,7 +433,7 @@ public class DespesaController {
     private void atualizarLista() {
         lvDespesas.getItems().clear();
         for (Despesa despesa : HelloApplication.usuarioAtual.getDespesas()) {
-            lvDespesas.getItems().add(despesa.getDescricao() + " - R$ " + despesa.getValor());
+            lvDespesas.getItems().add(despesa);
         }
         lblTotalDespesas.setText("Total das despesas: R$ " + HelloApplication.usuarioAtual.calcularTotalDespesas());
     }
@@ -440,6 +469,7 @@ public class EntradaController {
     }
 }
 
+
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\controller\HomeController.java =====
 package br.edu.ifsc.fln.financas.controller;
 
@@ -456,9 +486,10 @@ public class HomeController {
     @FXML
     public void initialize() {
         if (HelloApplication.usuarioAtual != null) {
-            lblBemVindo.setText("Bem-vinda, " + HelloApplication.usuarioAtual.getNome() + "!");
+            lblBemVindo.setText("Bem-vinda(o), " + HelloApplication.usuarioAtual.getNome() + "!");
         }
     }
+
 
     @FXML
     public void onPainel() {
@@ -530,7 +561,7 @@ public class ReceitaController {
     @FXML private ComboBox<ReceitaTipo> cbTipo;
     @FXML private ComboBox<Grupo> cbGrupo;
     @FXML private Button btSalvarReceita;
-    @FXML private ListView<String> lvReceitas;
+    @FXML private ListView<Receita> lvReceitas;
     @FXML private Label lblTotalRendas;
 
     @FXML
@@ -551,7 +582,7 @@ public class ReceitaController {
         LocalDate data = dpDataReceita.getValue();
 
         if (nome.isBlank() || textoValor.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Preencha nome e valor.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Preencha nome e valor.");
             return;
         }
 
@@ -564,20 +595,22 @@ public class ReceitaController {
         }
 
         if (valor <= 0) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "O valor deve ser maior que zero.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "O valor deve ser maior que zero.");
             return;
         }
 
         if (tipo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Selecione o tipo (Fixa ou Extra).");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione o tipo (Fixa ou Extra).");
             return;
         }
 
+
         // regra: extra precisa de grupo; fixa nao usa grupo
         if (tipo == ReceitaTipo.EXTRA && grupo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "AtenÃ§Ã£o", "Para renda extra, selecione o grupo.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Para renda extra, selecione o grupo.");
             return;
         }
+        // se é FIXA -> apaga qualquer grupo (fixa NAO usa grupo).
         if (tipo == ReceitaTipo.FIXA) {
             grupo = null;
         }
@@ -613,7 +646,7 @@ public class ReceitaController {
     private void atualizarLista() {
         lvReceitas.getItems().clear();
         for (Receita receita : HelloApplication.usuarioAtual.getReceitas()) {
-            lvReceitas.getItems().add(receita.getNome() + " - R$ " + receita.getValor() + " (" + receita.getTipo() + ")");
+            lvReceitas.getItems().add(receita);
         }
         lblTotalRendas.setText("Total das rendas: R$ " + HelloApplication.usuarioAtual.calcularTotalReceitas());
     }
@@ -627,31 +660,6 @@ public class ReceitaController {
     }
 }
 
-===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\CaixinhaDAO.java =====
-package br.edu.ifsc.fln.financas.dao;
-
-import br.edu.ifsc.fln.financas.model.Caixinha;
-
-import java.util.ArrayList;
-import java.util.List;
-
-// DAO da Caixinha: guardar e listar
-
-public class CaixinhaDAO {
-    private List<Caixinha> caixinhas = new ArrayList<>();
-    private int proximoId = 1;
-
-    public void inserir(Caixinha caixinha) {
-        caixinha.setId(proximoId);
-        proximoId = proximoId + 1;
-        caixinhas.add(caixinha);
-    }
-
-    public List<Caixinha> listar() {
-        return caixinhas;
-    }
-}
-
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\CategoriaDAO.java =====
 package br.edu.ifsc.fln.financas.dao;
 
@@ -662,7 +670,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 // DAO da Categoria: guarda as categorias em memoria e permite inserir e listar
-// jÃ¡ comeÃ§a com as categorias fixas do sistema
+// já começa com as categorias fixas do sistema
 
 public class CategoriaDAO {
     private List<Categoria> categorias = new ArrayList<>();
@@ -671,29 +679,29 @@ public class CategoriaDAO {
     public CategoriaDAO() {
         // Necessidades
         inserir(new Categoria(0, "Moradia", Grupo.NECESSIDADE));
-        inserir(new Categoria(0, "AlimentaÃ§Ã£o", Grupo.NECESSIDADE));
+        inserir(new Categoria(0, "Alimentação", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Transporte", Grupo.NECESSIDADE));
-        inserir(new Categoria(0, "SaÃºde", Grupo.NECESSIDADE));
-        inserir(new Categoria(0, "Ãgua", Grupo.NECESSIDADE));
+        inserir(new Categoria(0, "Saúde", Grupo.NECESSIDADE));
+        inserir(new Categoria(0, "Água", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Luz", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Internet", Grupo.NECESSIDADE));
-        inserir(new Categoria(0, "EducaÃ§Ã£o", Grupo.NECESSIDADE));
-        inserir(new Categoria(0, "CartÃ£o de CrÃ©dito", Grupo.NECESSIDADE));
+        inserir(new Categoria(0, "Educação", Grupo.NECESSIDADE));
+        inserir(new Categoria(0, "Cartão de Crédito", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Boleto", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Academia", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Assinaturas", Grupo.NECESSIDADE));
         inserir(new Categoria(0, "Pets", Grupo.NECESSIDADE));
 
         // Desejos
-        inserir(new Categoria(0, "CosmÃ©ticos", Grupo.DESEJO));
+        inserir(new Categoria(0, "Cosméticos", Grupo.DESEJO));
         inserir(new Categoria(0, "Bar", Grupo.DESEJO));
         inserir(new Categoria(0, "Ingressos", Grupo.DESEJO));
         inserir(new Categoria(0, "Restaurante", Grupo.DESEJO));
-        inserir(new Categoria(0, "VestuÃ¡rio", Grupo.DESEJO));
+        inserir(new Categoria(0, "Vestuário", Grupo.DESEJO));
         inserir(new Categoria(0, "Viagens", Grupo.DESEJO));
-        inserir(new Categoria(0, "DecoraÃ§Ã£o", Grupo.DESEJO));
-        inserir(new Categoria(0, "MÃ³veis", Grupo.DESEJO));
-        inserir(new Categoria(0, "EstÃ©tica", Grupo.DESEJO));
+        inserir(new Categoria(0, "Decoração", Grupo.DESEJO));
+        inserir(new Categoria(0, "Móveis", Grupo.DESEJO));
+        inserir(new Categoria(0, "Estética", Grupo.DESEJO));
         inserir(new Categoria(0, "Jogos", Grupo.DESEJO));
         inserir(new Categoria(0, "Presentes", Grupo.DESEJO));
 
@@ -703,62 +711,33 @@ public class CategoriaDAO {
         categoria.setId(proximoId);
         proximoId = proximoId + 1;
         categorias.add(categoria);
+
     }
 
-    public List<Categoria> listar() {
+    public List<Categoria> listar() throws br.edu.ifsc.fln.financas.dao.DAOException {
         return categorias;
     }
 }
 
-===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\DespesaDAO.java =====
+===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\CrudDao.java =====
 package br.edu.ifsc.fln.financas.dao;
 
-import br.edu.ifsc.fln.financas.model.Despesa;
-
-import java.util.ArrayList;
-import java.util.List;
-
-// DAO da Despesa: guarda as despesas em memoria
-
-public class DespesaDAO {
-    private List<Despesa> despesas = new ArrayList<>();
-    private int proximoId = 1;
-
-    public void inserir(Despesa despesa) {
-        despesa.setId(proximoId);
-        proximoId = proximoId + 1;
-        despesas.add(despesa);
-    }
-
-    public List<Despesa> listar() {
-        return despesas;
+public class CrudDao extends RuntimeException {
+    public CrudDao(String message) {
+        super(message);
     }
 }
 
-===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\ReceitaDAO.java =====
+
+===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\dao\DAOException.java =====
 package br.edu.ifsc.fln.financas.dao;
 
-import br.edu.ifsc.fln.financas.model.Receita;
-
-import java.util.ArrayList;
-import java.util.List;
-
-// DAO da Receita: guarda as receitas em memoria - listar e guardar
-
-public class ReceitaDAO {
-    private List<Receita> receitas = new ArrayList<>();
-    private int proximoId = 1;
-
-    public void inserir(Receita receita) {
-        receita.setId(proximoId);
-        proximoId = proximoId + 1;
-        receitas.add(receita);
-    }
-
-    public List<Receita> listar() {
-        return receitas;
+public class DAOException extends RuntimeException {
+    public DAOException(String message) {
+        super(message);
     }
 }
+
 
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\model\Caixinha.java =====
 package br.edu.ifsc.fln.financas.model;
@@ -768,6 +747,7 @@ public class Caixinha {
     private String nome;
     private double saldo;
     private Meta meta;
+    //  private Meta meta;
 
     public Caixinha() {
     }
@@ -776,7 +756,7 @@ public class Caixinha {
         this.id = id;
         this.nome = nome;
         this.saldo = saldo;
-        this.meta = meta;
+//this.meta = meta;
     }
 
     public void depositar(double valor) {
@@ -816,6 +796,7 @@ public class Caixinha {
     }
 
     public Meta getMeta() {
+        Meta meta = null;
         return meta;
     }
 
@@ -954,6 +935,11 @@ public class Despesa {
     public void setStatus(StatusDespesa status) {
         this.status = status;
     }
+
+    @Override
+    public String toString() {
+        return descricao + " - R$ " + valor;
+    }
 }
 
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\model\Grupo.java =====
@@ -966,10 +952,10 @@ public enum Grupo {
 }
 
 
-// Menu, CRUD de inserir e consultar, dados em memoria, validaÃ§Ãµes, relacionamento e o diagrama UML:
+// Menu, CRUD de inserir e consultar, dados em memoria, validações, relacionamento e o diagrama UML:
 //
 //0. Grupos ( necesidade, desejo e economia)
-//1. Representar usuÃ¡rio (cadstro de usuario)
+//1. Representar usuário (cadstro de usuario)
 //2. Despesa (relacionado com os grupos)
 //3. Categoria (categoria relacionada as despesas)
 //4. Meta(valor-alvo (500, sistema mostra em quanto tempo vou atingir a meta baseado nos 20%(guardados)
@@ -1042,10 +1028,10 @@ package br.edu.ifsc.fln.financas.model;
 import java.time.LocalDate;
 
 
-//Receita estÃ¡ separando minha receita em dois tipos: FIXA OU EXTRA
-//Receita estÃ¡ dizendo para qual grupo vai minha receita EXTRA. Quando for receita FIXA, ele entra como null, ou seja
-// nÃ£o seleciona para qual grupo vai, pois irÃ¡ pegar a renda fixa para distribuiÃ§Ã£o de calculo 50/30/20, se dizermos para qual
-// grupo, ele sÃ³ calcula para aquele grupo a distribuiÃ§Ã£o de renda
+//Receita está separando minha receita em dois tipos: FIXA OU EXTRA
+//Receita está dizendo para qual grupo vai minha receita EXTRA. Quando for receita FIXA, ele entra como null, ou seja
+// não seleciona para qual grupo vai, pois irá pegar a renda fixa para distribuição de calculo 50/30/20, se dizermos para qual
+// grupo, ele só calcula para aquele grupo a distribuição de renda
 
 public class Receita {
     private int id;
@@ -1055,8 +1041,8 @@ public class Receita {
     private ReceitaTipo tipo;
     private Grupo grupo;
 
-    //ex: renda fixa (salÃ¡rio): tipo FIXA, grupo nÃ£o importa (null)
-    //Receita salario = new Receita(1, "SalÃ¡rio", 3000.0, LocalDate.now(), ReceitaTipo.FIXA, null);
+    //ex: renda fixa (salário): tipo FIXA, grupo não importa (null)
+    //Receita salario = new Receita(1, "Salário", 3000.0, LocalDate.now(), ReceitaTipo.FIXA, null);
 
     //ex: ganho extra que vai todo pra economia: tipo EXTRA, grupo ECONOMIA
     //Receita freela = new Receita(2, "Freela", 500.0, LocalDate.now(), ReceitaTipo.EXTRA, Grupo.ECONOMIA);
@@ -1120,6 +1106,11 @@ public class Receita {
     public void setGrupo(Grupo grupo) {
         this.grupo = grupo;
     }
+
+    @Override
+    public String toString() {
+        return nome + " - R$ " + valor + " (" + tipo + ")";
+    }
 }
 
 
@@ -1161,13 +1152,14 @@ public class Usuario {
     private List<Meta> metas;
     private List<Caixinha> caixinhas;
 
+// construtor p criar e preencher depois com os setters.
     public Usuario() {
-        this.receitas = new ArrayList<>();
+        this.receitas = new ArrayList<>(); // cria a lista de receitas vazia (pra nao ficar null)
         this.despesas = new ArrayList<>();
         this.metas = new ArrayList<>();
         this.caixinhas = new ArrayList<>();
     }
-
+//cria o usuario ja com id, nome e CPF preenchidos
     public Usuario(int id, String nome, String CPF) {
         this.id = id;          //o this serve para diferenciar o atributo da classe
         this.nome = nome;
@@ -1179,12 +1171,12 @@ public class Usuario {
     }
 
 
-    // ----- CÃ¡lculos de receita -----
+    // ----- Cálculos de receita -----
 
     // Soma o valor de todas as receitas do tipo FIXA (o salario).
     public double calcularRendaFixa() {
         double total = 0;
-        for (Receita receita : receitas) {
+        for (Receita receita : receitas) {   //percorre a lista receitas item por item. para cada receita dentro de receitas
             if (receita.getTipo() == ReceitaTipo.FIXA) {
                 total = total + receita.getValor();
             }
@@ -1193,11 +1185,12 @@ public class Usuario {
     }
 
     // Soma o valor dos ganhos EXTRAS destinados a um grupo (ex: so economia).
-    // pergunta que responde: â€œquanto de extra entrou pra este grupo especÃ­fico?â€
+    // pergunta que responde: “quanto de extra entrou pra este grupo específico?”
+
     public double calcularExtraDoGrupo(Grupo grupo) {
         double total = 0;
         for (Receita receita : receitas) {
-            if (receita.getTipo() == ReceitaTipo.EXTRA && receita.getGrupo() == grupo) {
+            if (receita.getTipo() == ReceitaTipo.EXTRA && receita.getGrupo() == grupo) {  // seesta receita for extra E for do grupo que eu quero.
                 total = total + receita.getValor();
             }
         }
@@ -1213,7 +1206,7 @@ public class Usuario {
         return total;
     }
 
-    // ----- CÃ¡lculos de despesa -----
+    // ----- Cálculos de despesa -----
 
     // soma o valor de todas as despesas
     public double calcularTotalDespesas() {
@@ -1224,7 +1217,7 @@ public class Usuario {
         return total;
     }
 
-    //ele responde â€œquanto eu JÃ gastei neste grupoâ€?
+    //ele responde “quanto eu JÁ gastei neste grupo”?
     public double calcularGastoDoGrupo(Grupo grupo) {
         double total = 0;
         for (Despesa despesa : despesas) {
@@ -1235,10 +1228,10 @@ public class Usuario {
         return total;
     }
 
-    // ----- CÃ¡lculos do 50/30/20 -----
+    // ----- Cálculos do 50/30/20 -----
 
     // limite do grupo = parte da renda fixa + os extras daquele grupo
-    //responde â€œquanto eu POSSO gastar neste grupo"?
+    //responde “quanto eu POSSO gastar neste grupo"?
     public double calcularLimiteDoGrupo(Grupo grupo) {
         double percentual = 0;
         if (grupo == Grupo.NECESSIDADE) {
@@ -1315,6 +1308,25 @@ public class Usuario {
     }
 }
 
+===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\util\Conexao.java =====
+package br.edu.ifsc.fln.financas.util;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+    public class Conexao {
+
+        private static final String URL = "jdbc:mysql://localhost:3306/financas?useTimezone=true&serverTimezone=America/Sao_Paulo";
+        private static final String USUARIO = "root";
+        private static final String SENHA = ""; // Ajuste para a senha do seu MySQL
+
+        public static Connection getConnection() throws SQLException {
+            return DriverManager.getConnection(URL, USUARIO, SENHA);
+        }
+}
+
+
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\HelloApplication.java =====
 package br.edu.ifsc.fln.financas;
 
@@ -1333,13 +1345,15 @@ public class HelloApplication extends Application {
 
     // usuario cadastrado, compartilhado entre as telas
     public static Usuario usuarioAtual;
-    public static CategoriaDAO categoriaDAO = new CategoriaDAO();
+
+
+    //apaguei public static categoriaDAO porque vamos pedir que ele salve no MYSQL agora
 
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("entrada-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 600, 400);
-        stage.setTitle("FinanÃ§as Pessoais");
+        stage.setTitle("Finanças Pessoais");
         stage.setScene(scene);
         stage.show();
     }
@@ -1388,14 +1402,26 @@ public class Launcher {
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\br\edu\ifsc\fln\financas\Principal.java =====
 package br.edu.ifsc.fln.financas;
 
-public class Principal {
-}
+import br.edu.ifsc.fln.financas.util.Conexao;
+import java.sql.Connection;
+
+    public class Principal {
+        public static void main(String[] args) {
+            try (Connection conn = Conexao.getConnection()) {
+                System.out.println("Conectado: " + conn.getCatalog());
+            } catch (Exception e) {
+                System.out.println("Falhou: " + e.getMessage());
+            }
+        }
+    }
+
 
 
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\java\module-info.java =====
 module br.edu.ifsc.fln.financas {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql;
 
 
     opens br.edu.ifsc.fln.financas to javafx.fxml;
@@ -1438,10 +1464,10 @@ module br.edu.ifsc.fln.financas {
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
    <children>
-      <Label layoutX="232.0" layoutY="61.0" text="OperaÃ§Ãµes das caixinhas" />
+      <Label layoutX="232.0" layoutY="61.0" text="Operações das caixinhas" />
       <ComboBox fx:id="cbSelectCaixinha" layoutX="221.0" layoutY="106.0" prefHeight="26.0" prefWidth="152.0" promptText="Selecione a caixinha" />
       <Label fx:id="lblSaldoAtual" layoutX="221.0" layoutY="160.0" text="Saldo atual:" />
-      <TextField fx:id="tfValorDeposito" layoutX="222.0" layoutY="187.0" promptText="Valor de depÃ³sito" />
+      <TextField fx:id="tfValorDeposito" layoutX="222.0" layoutY="187.0" promptText="Valor de depósito" />
       <Button fx:id="btDepositar" layoutX="378.0" layoutY="187.0" mnemonicParsing="false" onAction="#onDepositar" text="Depositar" />
       <Button fx:id="btRetirar" layoutX="377.0" layoutY="227.0" mnemonicParsing="false" onAction="#onRetirar" prefHeight="26.0" prefWidth="67.0" text="Retirar" />
       <TextField fx:id="tfValorRetirada" layoutX="222.0" layoutY="227.0" promptText="Valor de retirada" />
@@ -1496,7 +1522,7 @@ module br.edu.ifsc.fln.financas {
 
 <AnchorPane prefHeight="433.0" prefWidth="641.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.edu.ifsc.fln.financas.controller.DashboardController">
 
-   <Label layoutX="271.0" layoutY="24.0" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Painel do mÃªs" />
+   <Label layoutX="271.0" layoutY="24.0" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Painel do mês" />
 
    <Label fx:id="lblRendaTotal" layoutX="26.0" layoutY="94.0" text="Renda total:" />
    <Label fx:id="lblTotalGasto" layoutX="178.0" layoutY="94.0" text="Total gasto:" />
@@ -1512,7 +1538,7 @@ module br.edu.ifsc.fln.financas {
 
    <PieChart fx:id="pizza50" layoutX="330.0" layoutY="130.0" prefHeight="260.0" prefWidth="290.0" style="-fx-background-color: #EAF2EE;" />
 
-   <Button layoutX="52.0" layoutY="334.0" onAction="#onLancarDespesa" text="LanÃ§ar despesa" />
+   <Button layoutX="52.0" layoutY="334.0" onAction="#onLancarDespesa" text="Lançar despesa" />
    <Button layoutX="170.0" layoutY="334.0" onAction="#onAdicionarReceita" text="Adicionar receita" />
    <Button layoutX="27.0" layoutY="25.0" onAction="#onVoltar" text="Voltar home" />
 
@@ -1528,7 +1554,7 @@ module br.edu.ifsc.fln.financas {
 <AnchorPane prefHeight="378.0" prefWidth="655.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.edu.ifsc.fln.financas.controller.DespesaController">
    <children>
       <Label layoutX="166.0" layoutY="35.0" text="Despesas" />
-      <TextField fx:id="tfDescricao" layoutX="112.0" layoutY="72.0" prefHeight="26.0" prefWidth="159.0" promptText="DescriÃ§Ã£o" />
+      <TextField fx:id="tfDescricao" layoutX="112.0" layoutY="72.0" prefHeight="26.0" prefWidth="159.0" promptText="Descrição" />
       <TextField fx:id="tfValorDespesa" layoutX="112.0" layoutY="118.0" prefHeight="26.0" prefWidth="159.0" promptText="Valor" />
       <DatePicker fx:id="dpDataDespesa" layoutX="111.0" layoutY="163.0" prefHeight="26.0" prefWidth="159.0" promptText="Data da despesa" />
       <ComboBox fx:id="cbCategoria" layoutX="112.0" layoutY="214.0" prefHeight="26.0" prefWidth="159.0" promptText="Categoria" />
@@ -1560,25 +1586,6 @@ module br.edu.ifsc.fln.financas {
     </children>
 </VBox>
 
-===== C:\Users\grazi\IdeaProjects\financas-java\src\main\resources\br\edu\ifsc\fln\financas\hello-view.fxml =====
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="br.edu.ifsc.fln.financas.HelloController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-    </padding>
-
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
-
-
 ===== C:\Users\grazi\IdeaProjects\financas-java\src\main\resources\br\edu\ifsc\fln\financas\home-view.fxml =====
 <?xml version="1.0" encoding="UTF-8"?>
 
@@ -1592,7 +1599,7 @@ module br.edu.ifsc.fln.financas {
         <Label text="Painel Principal" />
         <Label fx:id="lblBemVindo" text="" />
         <Button fx:id="btPainel" onAction="#onPainel" prefWidth="240" text="Ver painel do mes" />
-        <Button fx:id="btDespesas" onAction="#onDespesas" prefWidth="240" text="Despesas (LanÃ§ar e Ver)" />
+        <Button fx:id="btDespesas" onAction="#onDespesas" prefWidth="240" text="Despesas (Lançar e Ver)" />
         <Button fx:id="btReceitas" onAction="#onReceitas" prefWidth="240" text="Adicionar Renda" />
         <Button fx:id="btCategorias" onAction="#onCategorias" prefWidth="240" text="Categorias" />
         <Button fx:id="btMetas" onAction="#onMetas" prefWidth="240" text="Metas (Ver e Cadastrar)" />
@@ -1643,3 +1650,86 @@ module br.edu.ifsc.fln.financas {
    </children>
 </AnchorPane>
 
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>br.edu.ifsc.fln</groupId>
+    <artifactId>financas</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>financas-java</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <junit.version>5.12.1</junit.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>21.0.6</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>21.0.6</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <source>21</source>
+                    <target>21</target>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <executions>
+                    <execution>
+                        <!-- Default configuration for running with: mvn clean javafx:run -->
+                        <id>default-cli</id>
+                        <configuration>
+                            <mainClass>br.edu.ifsc.fln.financas/br.edu.ifsc.fln.financas.HelloApplication</mainClass>
+                            <launcher>app</launcher>
+                            <jlinkZipName>app</jlinkZipName>
+                            <jlinkImageName>app</jlinkImageName>
+                            <noManPages>true</noManPages>
+                            <stripDebug>true</stripDebug>
+                            <noHeaderFiles>true</noHeaderFiles>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

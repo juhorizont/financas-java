@@ -14,16 +14,16 @@ public class Usuario {
     private List<Receita> receitas;
     private List<Despesa> despesas;
     private List<Meta> metas;
-    private List<Caixinha> caixinhas;
 
-// construtor p criar e preencher depois com os setters.
+
+    // construtor p criar e preencher depois com os setters.
     public Usuario() {
         this.receitas = new ArrayList<>(); // cria a lista de receitas vazia (pra nao ficar null)
         this.despesas = new ArrayList<>();
         this.metas = new ArrayList<>();
-        this.caixinhas = new ArrayList<>();
     }
-//cria o usuario ja com id, nome e CPF preenchidos
+
+    //cria o usuario ja com id, nome e CPF preenchidos
     public Usuario(int id, String nome, String CPF) {
         this.id = id;          //o this serve para diferenciar o atributo da classe
         this.nome = nome;
@@ -31,7 +31,6 @@ public class Usuario {
         this.receitas = new ArrayList<>();
         this.despesas = new ArrayList<>();
         this.metas = new ArrayList<>();
-        this.caixinhas = new ArrayList<>();
     }
 
 
@@ -127,9 +126,6 @@ public class Usuario {
         metas.add(meta);
     }
 
-    public void adicionarCaixinha(Caixinha caixinha) {
-        caixinhas.add(caixinha);
-    }
 
     public int getId() {
         return id;
@@ -167,7 +163,21 @@ public class Usuario {
         return metas;
     }
 
+    // As caixinhas nascem junto com as metas: aqui elas sao descobertas a partir das metas
     public List<Caixinha> getCaixinhas() {
-        return caixinhas;
+        List<Caixinha> lista = new ArrayList<>();
+        for (Meta meta : metas) {
+            lista.add(meta.getCaixinha());
+        }
+        return lista;
+    }
+
+    // soma o saldo de todas as caixinhas (quanto ja foi guardado para as metas)
+    public double calcularTotalGuardado() {
+        double total = 0;
+        for (Meta meta : metas) {
+            total = total + meta.getCaixinha().getSaldo();
+        }
+        return total;
     }
 }
