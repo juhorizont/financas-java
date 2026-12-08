@@ -59,8 +59,7 @@ public class CadastroUsuarioController {
         //EXTRA → grupo escolhido (vai inteira pra um)
 
 
-        Receita renda = new Receita(proximoIdRenda, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null);
-        usuario.adicionarReceita(renda);
+        Receita renda = new Receita(proximoIdRenda, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null, usuario);        usuario.adicionarReceita(renda);
         proximoIdRenda = proximoIdRenda + 1;
 
         // mostra na lista e atualiza o total (usa o metodo do model)

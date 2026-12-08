@@ -1,18 +1,18 @@
 package br.edu.ifsc.fln.financas.model;
 
-public class Caixinha {
+public class Reserva {
     private int id;
     private String nome;
     private double saldo;
 
-    public Caixinha() {
+    public Reserva() {
     }
 
-    public Caixinha(int id, String nome) {
+    public Reserva(int id, String nome) {
         this(id, nome, 0);
     }
 
-    public Caixinha(int id, String nome, double saldo) {
+    public Reserva(int id, String nome, double saldo) {
         this.id = id;
         this.nome = nome;
         this.saldo = saldo;
@@ -30,7 +30,7 @@ public class Caixinha {
             throw new IllegalArgumentException("O valor do saque deve ser maior que zero.");
         }
         if (valor > saldo) {
-            throw new IllegalArgumentException("Saldo insuficiente na caixinha.");
+            throw new IllegalArgumentException("Saldo insuficiente na reserva.");
         }
         saldo = saldo - valor;
     }

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 // Como o usuario usa o app.
-// Guarda os dados dele e as listas de receitas, despesas, metas e caixinhas.
+// Guarda os dados dele e as listas de receitas, despesas, metas e reservas.
 // A partir das receitas, calcula os limites do metodo 50/30/20
 
 public class Usuario {
@@ -163,20 +163,20 @@ public class Usuario {
         return metas;
     }
 
-    // As caixinhas nascem junto com as metas: aqui elas sao descobertas a partir das metas
-    public List<Caixinha> getCaixinhas() {
-        List<Caixinha> lista = new ArrayList<>();
+    // As reservas nascem junto com as metas: aqui elas sao descobertas a partir das metas
+    public List<Reserva> getReservas() {
+        List<Reserva> lista = new ArrayList<>();
         for (Meta meta : metas) {
-            lista.add(meta.getCaixinha());
+            lista.add(meta.getReserva());
         }
         return lista;
     }
 
-    // soma o saldo de todas as caixinhas (quanto ja foi guardado para as metas)
+    // soma o saldo de todas as reservas (quanto ja foi guardado para as metas)
     public double calcularTotalGuardado() {
         double total = 0;
         for (Meta meta : metas) {
-            total = total + meta.getCaixinha().getSaldo();
+            total = total + meta.getReserva().getSaldo();
         }
         return total;
     }

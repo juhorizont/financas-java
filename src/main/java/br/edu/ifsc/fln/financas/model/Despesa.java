@@ -10,17 +10,19 @@ public class Despesa {
     private LocalDate data;
     private Categoria categoria;
     private StatusDespesa status;
+    private Usuario usuario;
 
     public Despesa() {
     }
 
-    public Despesa(int id, String descricao, double valor, LocalDate data, Categoria categoria, StatusDespesa status) {
+    public Despesa(int id, String descricao, double valor, LocalDate data, Categoria categoria, StatusDespesa status, Usuario usuario) {
         this.id = id;
         this.descricao = descricao;
         this.valor = valor;
         this.data = data;
         this.categoria = categoria;
         this.status = status;
+        this.usuario = usuario;
     }
 
     public int getId() {

@@ -6,7 +6,7 @@ public class Meta {
     private String descricao;
     private double valorAlvo;
     private int prazoMeses;
-    private Caixinha caixinha;
+    private Reserva reserva;
 
     public Meta() {
     }
@@ -25,15 +25,15 @@ public class Meta {
         this.descricao = descricao.trim();
         this.valorAlvo = valorAlvo;
         this.prazoMeses = prazoMeses;
-        this.caixinha = new Caixinha(0, "Caixinha - " + this.descricao);   // <- a caixinha nasce aqui
+        this.reserva = new Reserva(0, "Reserva - " + this.descricao);   // <- a reserva nasce aqui
     }
 
-    public Meta(int id, String descricao, double valorAlvo, int prazoMeses, Caixinha caixinha) {
+    public Meta(int id, String descricao, double valorAlvo, int prazoMeses, Reserva reserva) {
         this.id = id;
         this.descricao = descricao;
         this.valorAlvo = valorAlvo;
         this.prazoMeses = prazoMeses;
-        this.caixinha = caixinha;
+        this.reserva = reserva;
     }
 
     public double calcularValorMensal() {
@@ -44,15 +44,15 @@ public class Meta {
     }
 
     public double calcularFaltante() {
-        return Math.max(0, valorAlvo - caixinha.getSaldo());
+        return Math.max(0, valorAlvo - reserva.getSaldo());
     }
 
     public double calcularProgresso() {
-        return Math.min(1.0, caixinha.getSaldo() / valorAlvo);
+        return Math.min(1.0, reserva.getSaldo() / valorAlvo);
     }
 
     public boolean isAtingida() {
-        return caixinha.getSaldo() >= valorAlvo;
+        return reserva.getSaldo() >= valorAlvo;
     }
 
     public int calcularMesesParaAtingir(double valorMensal) {
@@ -90,8 +90,8 @@ public class Meta {
         return prazoMeses;
     }
 
-    public Caixinha getCaixinha() {
-        return caixinha;
+    public Reserva getReserva() {
+        return reserva;
     }
 
     @Override

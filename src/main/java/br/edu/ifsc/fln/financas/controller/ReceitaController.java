@@ -82,8 +82,7 @@ public class ReceitaController {
         }
 
         int proximoId = HelloApplication.usuarioAtual.getReceitas().size() + 1;
-        Receita receita = new Receita(proximoId, nome, valor, data, tipo, grupo);
-        HelloApplication.usuarioAtual.adicionarReceita(receita);
+        Receita receita = new Receita(proximoId, nome, valor, data, tipo, grupo, HelloApplication.usuarioAtual);        HelloApplication.usuarioAtual.adicionarReceita(receita);
 
         mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Receita adicionada!");
 

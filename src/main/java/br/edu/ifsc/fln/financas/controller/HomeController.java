@@ -52,7 +52,7 @@ public class HomeController {
         }
     }
     @FXML public void onMetas() { emConstrucao(); }
-    @FXML public void onCaixinhas() { emConstrucao(); }
+    @FXML public void onReservas() { emConstrucao(); }
 
     private void emConstrucao() {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION);

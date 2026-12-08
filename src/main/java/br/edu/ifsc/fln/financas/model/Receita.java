@@ -14,23 +14,25 @@ public class Receita {
     private LocalDate data;
     private ReceitaTipo tipo;
     private Grupo grupo;
+    private Usuario usuario;  // no banco: coluna id_usuario
 
     //ex: renda fixa (salário): tipo FIXA, grupo não importa (null)
-    //Receita salario = new Receita(1, "Salário", 3000.0, LocalDate.now(), ReceitaTipo.FIXA, null);
+    //Receita salario = new Receita(1, "Salário", 3000.0, LocalDate.now(), ReceitaTipo.FIXA, null, usuario;
 
     //ex: ganho extra que vai todo pra economia: tipo EXTRA, grupo ECONOMIA
-    //Receita freela = new Receita(2, "Freela", 500.0, LocalDate.now(), ReceitaTipo.EXTRA, Grupo.ECONOMIA);
+    //Receita freela = new Receita(2, "Freela", 500.0, LocalDate.now(), ReceitaTipo.EXTRA, Grupo.ECONOMIA, usuario);
 
     public Receita() {
     }
 
-    public Receita(int id, String nome, double valor, LocalDate data, ReceitaTipo tipo, Grupo grupo) {
+    public Receita(int id, String nome, double valor, LocalDate data, ReceitaTipo tipo, Grupo grupo, Usuario usuario) {
         this.id = id;
         this.nome = nome;
         this.valor = valor;
         this.data = data;
         this.tipo = tipo;
         this.grupo = grupo;
+        this.usuario = usuario;
     }
 
     public int getId() {
@@ -79,6 +81,13 @@ public class Receita {
 
     public void setGrupo(Grupo grupo) {
         this.grupo = grupo;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     @Override

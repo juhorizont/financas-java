@@ -14,6 +14,6 @@
         <Button fx:id="btReceitas" onAction="#onReceitas" prefWidth="240" text="Adicionar Renda" />
         <Button fx:id="btCategorias" onAction="#onCategorias" prefWidth="240" text="Categorias" />
         <Button fx:id="btMetas" onAction="#onMetas" prefWidth="240" text="Metas (Ver e Cadastrar)" />
-        <Button fx:id="btCaixinhas" onAction="#onCaixinhas" prefWidth="240" text="Caixinhas (Ver e Criar)" />
+        <Button fx:id="btReservas" onAction="#onReservas" prefWidth="240" text="Reservas (Ver e Criar)" />
     </children>
 </VBox>
