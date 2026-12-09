@@ -4,14 +4,15 @@
 <?import javafx.scene.layout.*?>
 
 
-<AnchorPane prefHeight="517.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
+<AnchorPane prefHeight="517.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.edu.ifsc.fln.financas.controller.MetaController">
    <children>
+      <Button layoutX="20.0" layoutY="20.0" onAction="#onVoltar" text="Voltar home" />
       <Label layoutX="286.0" layoutY="41.0" text="Metas" />
       <TextField fx:id="tfObjetivo" layoutX="226.0" layoutY="74.0" promptText="Objetivo" />
       <TextField fx:id="tfValorAlvo" layoutX="227.0" layoutY="116.0" promptText="Valor alvo" />
       <TextField fx:id="tfPrazo" layoutX="226.0" layoutY="161.0" promptText="Prazo em meses" />
+      <Label layoutX="110.0" layoutY="205.0" text="Lista de metas" />
+      <ListView fx:id="lvListaMetas" layoutX="110.0" layoutY="230.0" prefHeight="180.0" prefWidth="380.0" />
       <Button fx:id="btSalvarMeta" layoutX="258.0" layoutY="449.0" mnemonicParsing="false" onAction="#onSalvarMeta" text="Salvar metas" />
-      <ListView fx:id="lvListaMetas" layoutX="202.0" layoutY="233.0" prefHeight="200.0" prefWidth="200.0" />
-      <Label layoutX="262.0" layoutY="202.0" text="Lista de metas" />
    </children>
 </AnchorPane>

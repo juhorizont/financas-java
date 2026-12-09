@@ -11,6 +11,9 @@
     <children>
         <Label text="Financas Pessoais - Metodo 50/30/20" />
         <Label text="Organize sua renda de forma simples." />
+        <Label text="Digite seu CPF para entrar" />
+        <TextField fx:id="tfCpf" promptText="CPF" maxWidth="200" />
+        <Button fx:id="btEntrar" text="Entrar" onAction="#onEntrar" />
         <Button fx:id="btCadastrar" text="Cadastrar" onAction="#onCadastrar" />
     </children>
 </VBox>

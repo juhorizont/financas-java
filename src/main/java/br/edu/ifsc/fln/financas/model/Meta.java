@@ -7,11 +7,12 @@ public class Meta {
     private double valorAlvo;
     private int prazoMeses;
     private Reserva reserva;
+    private Usuario usuario;
 
     public Meta() {
     }
 
-    public Meta(int id, String descricao, double valorAlvo, int prazoMeses) {
+    public Meta(int id, String descricao, double valorAlvo, int prazoMeses, Usuario usuario) {
         if (descricao == null || descricao.isBlank()) {
             throw new IllegalArgumentException("Informe o objetivo da meta.");
         }
@@ -21,6 +22,7 @@ public class Meta {
         if (prazoMeses <= 0) {
             throw new IllegalArgumentException("O prazo deve ser de pelo menos 1 mês.");
         }
+        this.usuario = usuario;
         this.id = id;
         this.descricao = descricao.trim();
         this.valorAlvo = valorAlvo;
@@ -28,12 +30,13 @@ public class Meta {
         this.reserva = new Reserva(0, "Reserva - " + this.descricao);   // <- a reserva nasce aqui
     }
 
-    public Meta(int id, String descricao, double valorAlvo, int prazoMeses, Reserva reserva) {
+    public Meta(int id, String descricao, double valorAlvo, int prazoMeses, Reserva reserva,  Usuario usuario) {
         this.id = id;
         this.descricao = descricao;
         this.valorAlvo = valorAlvo;
         this.prazoMeses = prazoMeses;
         this.reserva = reserva;
+        this.usuario = usuario;
     }
 
     public double calcularValorMensal() {
@@ -92,6 +95,14 @@ public class Meta {
 
     public Reserva getReserva() {
         return reserva;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     @Override

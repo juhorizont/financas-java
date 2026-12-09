@@ -55,6 +55,14 @@ public class Reserva {
         return saldo;
     }
 
+    // registra quanto ja guardei pra meta
+    public void setSaldo(double saldo) {
+        if (saldo < 0) {
+            throw new IllegalArgumentException("O valor guardado nao pode ser negativo.");
+        }
+        this.saldo = saldo;
+    }
+
     @Override
     public String toString() {
         return nome + " (R$ " + String.format("%.2f", saldo) + ")";

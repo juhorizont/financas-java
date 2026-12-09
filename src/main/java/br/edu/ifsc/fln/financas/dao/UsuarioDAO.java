@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+
 public class UsuarioDAO implements CrudDAO<Usuario> {
 
     @Override
@@ -96,6 +97,21 @@ public class UsuarioDAO implements CrudDAO<Usuario> {
         }
     }
 
+    public Usuario buscarPorCpf(String cpf) throws DAOException {
+        String sql = "SELECT id, nome, cpf FROM usuario WHERE cpf = ?";
+        try (Connection con = Conexao.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, cpf);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return montarUsuario(rs);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erro ao buscar o usuario por CPF.", e);
+        }
+        return null;
+    }
     // transforma em um objeto Usuario
     private Usuario montarUsuario(ResultSet rs) throws SQLException {
         return new Usuario(

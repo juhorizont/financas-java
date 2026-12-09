@@ -61,13 +61,10 @@ public class CadastroUsuarioController {
             return;
         }
 
-        // cria a renda fixa e guarda no usuario  |
-        // FIXA → grupo null (é dividida nos três).
-        //EXTRA → grupo escolhido (vai inteira pra um)
-
 
         Receita renda = new Receita(0, "Renda fixa", valor, LocalDate.now(), ReceitaTipo.FIXA, null, usuario);
         rendas.add(renda);
+        lvRendas.getItems().add("Renda fixa: R$ " + valor);
 
         // mostra na lista e atualiza o total (usa o metodo do model)
         Calculadora calculadora = new Calculadora(rendas);
@@ -76,7 +73,6 @@ public class CadastroUsuarioController {
         tfRenda.clear();
     }
 
-    // botao "Concluir cadastro": fecha o cadastro e vai pra home
     @FXML
     public void onCadastrar() {
         String nome = tfNome.getText();

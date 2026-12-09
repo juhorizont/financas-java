@@ -7,7 +7,6 @@ import java.time.LocalDate;
 // É abstrata: ninguem cria "uma Transacao", ou é Receita ou é Despesa
 
 public abstract class Transacao {
-
     protected int id;
     protected double valor;
     protected LocalDate data;
@@ -17,13 +16,14 @@ public abstract class Transacao {
     }
 
     public Transacao(int id, double valor, LocalDate data, Usuario usuario) {
+
         this.id = id;
         this.valor = valor;
         this.data = data;
         this.usuario = usuario;
     }
 
-    // metodo abstrato: cada filha responde do seu jeito
+    // metodo abstrato
 
     public abstract double getValorNoSaldo();
 

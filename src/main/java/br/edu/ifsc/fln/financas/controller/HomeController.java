@@ -51,14 +51,21 @@ public class HomeController {
             e.printStackTrace();
         }
     }
-    @FXML public void onMetas() { emConstrucao(); }
-    @FXML public void onReservas() { emConstrucao(); }
+    @FXML
+    public void onMetas() {
+        try {
+            HelloApplication.trocarTela(lblBemVindo, "meta-view.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-    private void emConstrucao() {
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-        alerta.setTitle("Em construcao");
-        alerta.setHeaderText(null);
-        alerta.setContentText("Essa tela sera ligada no proximo passo.");
-        alerta.showAndWait();
+    @FXML
+    public void onReservas() {
+        try {
+            HelloApplication.trocarTela(lblBemVindo, "reserva-operacoes-view.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

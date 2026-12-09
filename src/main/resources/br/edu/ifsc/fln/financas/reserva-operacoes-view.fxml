@@ -3,14 +3,13 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="CONTROLLER_NAME">
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.edu.ifsc.fln.financas.controller.ReservaController">
    <children>
-      <Label layoutX="232.0" layoutY="61.0" text="Operações das reservas" />
-      <ComboBox fx:id="cbSelectReserva" layoutX="221.0" layoutY="106.0" prefHeight="26.0" prefWidth="152.0" promptText="Selecione a reserva" />
-      <Label fx:id="lblSaldoAtual" layoutX="221.0" layoutY="160.0" text="Saldo atual:" />
-      <TextField fx:id="tfValorDeposito" layoutX="222.0" layoutY="187.0" promptText="Valor de depósito" />
-      <Button fx:id="btDepositar" layoutX="378.0" layoutY="187.0" mnemonicParsing="false" onAction="#onDepositar" text="Depositar" />
-      <Button fx:id="btRetirar" layoutX="377.0" layoutY="227.0" mnemonicParsing="false" onAction="#onRetirar" prefHeight="26.0" prefWidth="67.0" text="Retirar" />
-      <TextField fx:id="tfValorRetirada" layoutX="222.0" layoutY="227.0" promptText="Valor de retirada" />
+      <Button layoutX="20.0" layoutY="20.0" onAction="#onVoltar" text="Voltar home" />
+      <Label layoutX="200.0" layoutY="61.0" text="Quanto ja guardei pra cada meta" />
+      <ComboBox fx:id="cbSelectReserva" layoutX="200.0" layoutY="106.0" onAction="#onSelecionarMeta" prefHeight="26.0" prefWidth="220.0" promptText="Selecione a meta" />
+      <Label fx:id="lblSaldoAtual" layoutX="200.0" layoutY="150.0" text="Guardado atual: R$ 0,00" />
+      <TextField fx:id="tfValorGuardado" layoutX="200.0" layoutY="180.0" prefWidth="220.0" promptText="Quanto ja guardei no total" />
+      <Button fx:id="btAtualizar" layoutX="200.0" layoutY="220.0" onAction="#onAtualizar" text="Atualizar" />
    </children>
 </AnchorPane>
