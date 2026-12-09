@@ -1,12 +1,20 @@
 package br.edu.ifsc.fln.financas.controller;
 
+import br.edu.ifsc.fln.financas.util.Alerta;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.model.Usuario;
+import br.edu.ifsc.fln.financas.model.Receita;
+import br.edu.ifsc.fln.financas.model.Despesa;
+import br.edu.ifsc.fln.financas.model.Calculadora;
+import br.edu.ifsc.fln.financas.dao.ReceitaDAO;
+import br.edu.ifsc.fln.financas.dao.DespesaDAO;
+import br.edu.ifsc.fln.financas.dao.DAOException;
+import javafx.scene.control.Alert;
+import java.util.List;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -36,22 +44,35 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
+
         Usuario usuario = HelloApplication.usuarioAtual;
 
-        lblRendaTotal.setText("Renda total: R$ " + usuario.calcularTotalReceitas());
+        List<Receita> receitas;
+        List<Despesa> despesas;
+        try {
+            receitas = new ReceitaDAO().listarPorUsuario(usuario);
+            despesas = new DespesaDAO().listarPorUsuario(usuario);
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR,"Erro","Nao foi possivel carregar os dados: " + e.getMessage());
+            return;
+        }
+
+        Calculadora calculadora = new Calculadora(receitas, despesas);
+
+        lblRendaTotal.setText("Renda total: R$ " + calculadora.calcularTotalReceitas());
 
         // total gasto x renda: diz se sobrou ou se passou
-        double sobraTotal = usuario.calcularSobra();
+        double sobraTotal = calculadora.calcularSobra();
         if (sobraTotal >= 0) {
-            lblTotalGasto.setText("Total gasto: R$ " + usuario.calcularTotalDespesas() + " (sobrou R$ " + sobraTotal + ")");
+            lblTotalGasto.setText("Total gasto: R$ " + calculadora.calcularTotalDespesas() + " (sobrou R$ " + sobraTotal + ")");
         } else {
-            lblTotalGasto.setText("Total gasto: R$ " + usuario.calcularTotalDespesas() + " (passou R$ " + (-sobraTotal) + ")");
+            lblTotalGasto.setText("Total gasto: R$ " + calculadora.calcularTotalDespesas() + " (passou R$ " + (-sobraTotal) + ")");
             lblTotalGasto.setStyle("-fx-text-fill: red;");
         }
 
         // ----- necessidades -----
-        double limiteNec = usuario.calcularLimiteDoGrupo(Grupo.NECESSIDADE); // quanto pode gastar
-        double gastoNec = usuario.calcularGastoDoGrupo(Grupo.NECESSIDADE); // quanto ja gastou
+        double limiteNec = calculadora.calcularLimiteDoGrupo(Grupo.NECESSIDADE); // quanto pode gastar
+        double gastoNec = calculadora.calcularGastoDoGrupo(Grupo.NECESSIDADE); // quanto ja gastou
         lbValorNecessidades.setText("Necessidades: gastou R$ " + gastoNec + " de R$ " + limiteNec);
         pbNecessidades.setProgress(gastoNec / limiteNec);    // enche a barra (gasto dividido pelo limite)
         if (gastoNec > limiteNec) {
@@ -61,8 +82,8 @@ public class DashboardController {
 
 
         // ----- desejos -----
-        double limiteDes = usuario.calcularLimiteDoGrupo(Grupo.DESEJO); // quanto pode gastar
-        double gastoDes = usuario.calcularGastoDoGrupo(Grupo.DESEJO); // quanto ja gastou
+        double limiteDes = calculadora.calcularLimiteDoGrupo(Grupo.DESEJO); // quanto pode gastar
+        double gastoDes = calculadora.calcularGastoDoGrupo(Grupo.DESEJO); // quanto ja gastou
         lbValorDesejos.setText("Desejos: gastou R$ " + gastoDes + " de R$ " + limiteDes);
         pbDesejos.setProgress(gastoDes / limiteDes);    // enche a barra (gasto dividido pelo limite)
         if (gastoDes > limiteDes) {
@@ -72,8 +93,8 @@ public class DashboardController {
 
 
         // ----- economia (aqui olha o que sobrou, nao o gasto) -----
-        double limiteEco = usuario.calcularLimiteDoGrupo(Grupo.ECONOMIA);
-        double sobra = usuario.calcularSobra();
+        double limiteEco = calculadora.calcularLimiteDoGrupo(Grupo.ECONOMIA);
+        double sobra = calculadora.calcularSobra();
         lbValorEconomias.setText("Economia: sobrou R$ " + sobra + " de R$ " + limiteEco);
         pbEconomia.setProgress(Math.max(0, sobra / limiteEco));
         if (sobra < limiteEco) {
@@ -100,4 +121,5 @@ public class DashboardController {
     public void onVoltar(ActionEvent event) {
         HelloApplication.trocarTela((Node) event.getSource(), "home-view.fxml");
     }
+
 }

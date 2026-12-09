@@ -1,5 +1,6 @@
 package br.edu.ifsc.fln.financas.controller;
 
+import br.edu.ifsc.fln.financas.util.Alerta;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Categoria;
 import br.edu.ifsc.fln.financas.model.Grupo;
@@ -36,11 +37,11 @@ public class CategoriaController {
         Grupo grupo = cbSelecionarGrupo.getValue();
 
         if (nome.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Informe o nome da categoria.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "Informe o nome da categoria.");
             return;
         }
         if (grupo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione um grupo.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "Selecione um grupo.");
             return;
         }
 
@@ -48,11 +49,11 @@ public class CategoriaController {
         try {
             categoriaDAO.inserir(categoria);
         } catch (DAOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", e.getMessage());
             return;
         }
 
-        mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Categoria cadastrada!");
+        Alerta.mostrar(Alert.AlertType.INFORMATION, "Sucesso", "Categoria cadastrada!");
 
         tfNomeCategoria.clear();
         cbSelecionarGrupo.setValue(null);
@@ -75,15 +76,8 @@ public class CategoriaController {
                 lvListaCategoria.getItems().add(categoria); //a tela mostra "Nome (GRUPO)" pelo toString dela
             }
         } catch (DAOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", e.getMessage());
         }
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensagem);
-        alerta.showAndWait();
-    }
 }

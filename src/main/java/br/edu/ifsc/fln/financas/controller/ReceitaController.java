@@ -1,9 +1,15 @@
 package br.edu.ifsc.fln.financas.controller;
+
+import br.edu.ifsc.fln.financas.util.Alerta;
 import javafx.scene.control.Label;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.model.Receita;
 import br.edu.ifsc.fln.financas.model.ReceitaTipo;
+import br.edu.ifsc.fln.financas.model.Calculadora;
+import br.edu.ifsc.fln.financas.dao.ReceitaDAO;
+import br.edu.ifsc.fln.financas.dao.DAOException;
+import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -43,7 +49,7 @@ public class ReceitaController {
         LocalDate data = dpDataReceita.getValue();
 
         if (nome.isBlank() || textoValor.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Preencha nome e valor.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "Preencha nome e valor.");
             return;
         }
 
@@ -51,24 +57,24 @@ public class ReceitaController {
         try {
             valor = Double.parseDouble(textoValor);
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", "Informe um valor valido (numero).");
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Informe um valor valido (numero).");
             return;
         }
 
         if (valor <= 0) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "O valor deve ser maior que zero.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "O valor deve ser maior que zero.");
             return;
         }
 
         if (tipo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione o tipo (Fixa ou Extra).");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "Selecione o tipo (Fixa ou Extra).");
             return;
         }
 
 
         // regra: extra precisa de grupo; fixa nao usa grupo
         if (tipo == ReceitaTipo.EXTRA && grupo == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Para renda extra, selecione o grupo.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atenção", "Para renda extra, selecione o grupo.");
             return;
         }
         // se é FIXA -> apaga qualquer grupo (fixa NAO usa grupo).
@@ -81,10 +87,14 @@ public class ReceitaController {
             data = LocalDate.now();
         }
 
-        int proximoId = HelloApplication.usuarioAtual.getReceitas().size() + 1;
-        Receita receita = new Receita(proximoId, nome, valor, data, tipo, grupo, HelloApplication.usuarioAtual);        HelloApplication.usuarioAtual.adicionarReceita(receita);
-
-        mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Receita adicionada!");
+        Receita receita = new Receita(0, nome, valor, data, tipo, grupo, HelloApplication.usuarioAtual);
+        try {
+            new ReceitaDAO().inserir(receita);
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Nao foi possivel salvar a receita: " + e.getMessage());
+            return;
+        }
+        Alerta.mostrar(Alert.AlertType.INFORMATION, "Sucesso", "Receita adicionada!");
 
         tfNomeRenda.clear();
         tfValorRenda.clear();
@@ -104,18 +114,14 @@ public class ReceitaController {
     }
 
     private void atualizarLista() {
-        lvReceitas.getItems().clear();
-        for (Receita receita : HelloApplication.usuarioAtual.getReceitas()) {
-            lvReceitas.getItems().add(receita);
+        try {
+            List<Receita> receitas = new ReceitaDAO().listarPorUsuario(HelloApplication.usuarioAtual);
+            lvReceitas.getItems().setAll(receitas);
+            Calculadora calculadora = new Calculadora(receitas);
+            lblTotalRendas.setText("Total das rendas: R$ " + calculadora.calcularTotalReceitas());
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Nao foi possivel carregar as receitas: " + e.getMessage());
         }
-        lblTotalRendas.setText("Total das rendas: R$ " + HelloApplication.usuarioAtual.calcularTotalReceitas());
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensagem);
-        alerta.showAndWait();
-    }
 }

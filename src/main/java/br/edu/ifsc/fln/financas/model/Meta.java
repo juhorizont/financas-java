@@ -66,8 +66,8 @@ public class Meta {
         return (int) Math.ceil(faltante / valorMensal);
     }
 
-    public int calcularMesesParaAtingir(Usuario usuario) {
-        return calcularMesesParaAtingir(usuario.calcularLimiteDoGrupo(Grupo.ECONOMIA));
+    public int calcularMesesParaAtingir(Calculadora calculadora) {
+        return calcularMesesParaAtingir(calculadora.calcularLimiteDoGrupo(Grupo.ECONOMIA));
     }
 
     public int getId() {

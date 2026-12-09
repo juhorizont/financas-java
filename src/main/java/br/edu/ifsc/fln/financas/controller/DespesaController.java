@@ -1,10 +1,17 @@
 package br.edu.ifsc.fln.financas.controller;
+
+import br.edu.ifsc.fln.financas.util.Alerta;
 import br.edu.ifsc.fln.financas.dao.CategoriaDAO;
 import br.edu.ifsc.fln.financas.model.Grupo;
 import br.edu.ifsc.fln.financas.HelloApplication;
 import br.edu.ifsc.fln.financas.model.Categoria;
 import br.edu.ifsc.fln.financas.model.Despesa;
 import br.edu.ifsc.fln.financas.model.StatusDespesa;
+import br.edu.ifsc.fln.financas.model.Receita;
+import br.edu.ifsc.fln.financas.model.Calculadora;
+import br.edu.ifsc.fln.financas.dao.ReceitaDAO;
+import br.edu.ifsc.fln.financas.dao.DespesaDAO;
+import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -34,7 +41,7 @@ public class DespesaController {
 
             cbCategoria.getItems().addAll(new CategoriaDAO().listar());
         } catch (DAOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", "Nao foi possível carregar as categorias: " + e.getMessage());
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Nao foi possível carregar as categorias: " + e.getMessage());
         }
 
         cbStatus.getItems().addAll(StatusDespesa.values());
@@ -50,7 +57,7 @@ public class DespesaController {
         StatusDespesa status = cbStatus.getValue();
 
         if (descricao.isBlank() || textoValor.isBlank()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atencao", "Preencha descricao e valor.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atencao", "Preencha descricao e valor.");
             return;
         }
 
@@ -58,22 +65,22 @@ public class DespesaController {
         try {
             valor = Double.parseDouble(textoValor);
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", "Informe um valor valido (numero).");
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Informe um valor valido (numero).");
             return;
         }
 
         if (valor <= 0) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atencao", "O valor deve ser maior que zero.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atencao", "O valor deve ser maior que zero.");
             return;
         }
 
         if (categoria == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atencao", "Selecione a categoria.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atencao", "Selecione a categoria.");
             return;
         }
 
         if (status == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atencao", "Selecione o status.");
+            Alerta.mostrar(Alert.AlertType.WARNING, "Atencao", "Selecione o status.");
             return;
         }
 
@@ -81,24 +88,38 @@ public class DespesaController {
             data = LocalDate.now();
         }
 
-        int proximoId = HelloApplication.usuarioAtual.getDespesas().size() + 1;
-
-        Despesa despesa = new Despesa(proximoId, descricao, valor, data, categoria, status, HelloApplication.usuarioAtual);        HelloApplication.usuarioAtual.adicionarDespesa(despesa);
+        Despesa despesa = new Despesa(0, descricao, valor, data, categoria, status, HelloApplication.usuarioAtual);
+        try {
+            new DespesaDAO().inserir(despesa);
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Nao foi possivel salvar a despesa: " + e.getMessage());
+            return;
+        }
 
         // qual grupo é essa despesa, perguntando pra categoria dela
         // (A despesa não tem grupo direto; ela pega o grupo da categoria)
 
         Grupo grupo = categoria.getGrupo();
-        double gastoGrupo = HelloApplication.usuarioAtual.calcularGastoDoGrupo(grupo);
-        double limiteGrupo = HelloApplication.usuarioAtual.calcularLimiteDoGrupo(grupo);
+        double gastoGrupo;
+        double limiteGrupo;
+        try {
+            List<Receita> receitas = new ReceitaDAO().listarPorUsuario(HelloApplication.usuarioAtual);
+            List<Despesa> despesas = new DespesaDAO().listarPorUsuario(HelloApplication.usuarioAtual);
+            Calculadora calculadora = new Calculadora(receitas, despesas);
+            gastoGrupo = calculadora.calcularGastoDoGrupo(grupo);
+            limiteGrupo = calculadora.calcularLimiteDoGrupo(grupo);
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Nao foi possivel calcular o limite: " + e.getMessage());
+            return;
+        }
 
         if (gastoGrupo > limiteGrupo) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Limite ultrapassado",
+            Alerta.mostrar(Alert.AlertType.WARNING, "Limite ultrapassado",
                     "Voce passou o limite de " + grupo +
                             ".\nLimite: R$ " + limiteGrupo +
                             "\nGasto ate agora: R$ " + gastoGrupo);
         } else {
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Despesa salva",
+            Alerta.mostrar(Alert.AlertType.INFORMATION, "Despesa salva",
                     "Limite de " + grupo + ": R$ " + limiteGrupo +
                             "\nGasto ate agora: R$ " + gastoGrupo);
         }
@@ -120,19 +141,17 @@ public class DespesaController {
         }
     }
 
+    // DEPOIS
     private void atualizarLista() {
-        lvDespesas.getItems().clear();
-        for (Despesa despesa : HelloApplication.usuarioAtual.getDespesas()) {
-            lvDespesas.getItems().add(despesa);
+        try {
+            List<Receita> receitas = new ReceitaDAO().listarPorUsuario(HelloApplication.usuarioAtual);
+            List<Despesa> despesas = new DespesaDAO().listarPorUsuario(HelloApplication.usuarioAtual);
+            Calculadora calculadora = new Calculadora(receitas, despesas);
+            lvDespesas.getItems().setAll(despesas);
+            lblTotalDespesas.setText("Total das despesas: R$ " + calculadora.calcularTotalDespesas());
+        } catch (DAOException e) {
+            Alerta.mostrar(Alert.AlertType.ERROR, "Erro", "Não foi possivel carregar as despesas: " + e.getMessage());
         }
-        lblTotalDespesas.setText("Total das despesas: R$ " + HelloApplication.usuarioAtual.calcularTotalDespesas());
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setHeaderText(null);
-        alerta.setContentText(mensagem);
-        alerta.showAndWait();
-    }
 }
