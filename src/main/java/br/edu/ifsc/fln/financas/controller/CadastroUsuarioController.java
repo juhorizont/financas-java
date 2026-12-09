@@ -19,7 +19,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
 
-//C controller instancia um Usuario (construtor vazio), e
+//Controller instancia um Usuario (construtor vazio), e
 // a cada renda cria uma Receita (construtor parametrizado)
 
 import java.time.LocalDate;
