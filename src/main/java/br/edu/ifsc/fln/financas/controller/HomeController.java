@@ -59,13 +59,20 @@ public class HomeController {
             e.printStackTrace();
         }
     }
-
-    @FXML
-    public void onReservas() {
-        try {
-            HelloApplication.trocarTela(lblBemVindo, "reserva-operacoes-view.fxml");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+@FXML
+public void onReservas() {
+try {
+HelloApplication.trocarTela(lblBemVindo, "reserva-operacoes-view.fxml");
+} catch (Exception e) {
+  e.printStackTrace();
+ }
     }
+@FXML
+public void onExtrato() {
+try {
+HelloApplication.trocarTela(lblBemVindo, "extrato-view.fxml");
+} catch (Exception e) {
+  e.printStackTrace();
 }
+    }
+       }

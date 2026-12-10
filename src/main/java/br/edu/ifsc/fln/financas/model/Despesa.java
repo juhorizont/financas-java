@@ -29,6 +29,11 @@ public class Despesa extends Transacao {
         return -valor;
     }
 
+    @Override
+    public String getTipoLancamento() {
+        return "Despesa";
+    }
+
     public String getDescricao() {
         return descricao;
     }

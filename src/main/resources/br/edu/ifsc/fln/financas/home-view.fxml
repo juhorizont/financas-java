@@ -9,11 +9,12 @@
     <children>
         <Label text="Painel Principal" />
         <Label fx:id="lblBemVindo" text="" />
-        <Button fx:id="btPainel" onAction="#onPainel" prefWidth="240" text="Ver painel do mes" />
+        <Button fx:id="btPainel" onAction="#onPainel" prefWidth="240" text="Ver painel do mês" />
         <Button fx:id="btDespesas" onAction="#onDespesas" prefWidth="240" text="Despesas (Lançar e Ver)" />
         <Button fx:id="btReceitas" onAction="#onReceitas" prefWidth="240" text="Adicionar Renda" />
         <Button fx:id="btCategorias" onAction="#onCategorias" prefWidth="240" text="Categorias" />
         <Button fx:id="btMetas" onAction="#onMetas" prefWidth="240" text="Metas (Ver e Cadastrar)" />
         <Button fx:id="btReservas" onAction="#onReservas" prefWidth="240" text="Reservas (Ver e Criar)" />
+        <Button fx:id="btExtrato" onAction="#onExtrato" prefWidth="240" text="Extrato" />
     </children>
 </VBox>

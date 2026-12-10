@@ -26,6 +26,8 @@ public abstract class Transacao {
     // metodo abstrato
 
     public abstract double getValorNoSaldo();
+    public abstract String getDescricao();
+    public abstract String getTipoLancamento();
 
     public int getId() {
         return id;

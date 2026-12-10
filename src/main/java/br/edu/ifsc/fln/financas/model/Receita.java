@@ -28,6 +28,16 @@ public class Receita extends Transacao {
         return valor;
     }
 
+    @Override
+    public String getDescricao() {
+        return nome;
+    }
+
+    @Override
+    public String getTipoLancamento() {
+        return "Receita";
+    }
+
     public String getNome() {
         return nome;
     }

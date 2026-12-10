@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefHeight="420.0" prefWidth="600.0" spacing="10.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="br.edu.ifsc.fln.financas.controller.ExtratoController">
+    <padding><Insets bottom="15" left="15" right="15" top="15" /></padding>
+    <children>
+        <Button fx:id="btVoltar" mnemonicParsing="false" onAction="#onVoltar" text="Voltar home" />
+        <Label text="Extrato (receitas e despesas)" />
+        <ListView fx:id="lvExtrato" prefHeight="290.0" VBox.vgrow="ALWAYS" />
+        <Label fx:id="lblSaldo" text="Saldo: R$ 0.00" />
+    </children>
+</VBox>
